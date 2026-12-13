@@ -1,5 +1,7 @@
 # 错题智慧树（cuoti_wisdom_tree）
 
+[![CI](https://github.com/nowwsc/flutter_app/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nowwsc/flutter_app/actions/workflows/ci.yml)
+
 本地优先的错题学习与教材定位工具。教材解析成知识点树，错题按知识点归档，复习时可一键跳回原文定位。
 
 技术栈：Flutter 3.50.3 / Dart 3.14.3、Riverpod、drift（SQLite，schema v5）、go_router、camera。
