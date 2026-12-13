@@ -108,7 +108,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # 该 job 未 checkout 代码，gh 无法从 .git 推断仓库，必须显式 -R
           gh release create "${{ github.ref_name }}" \
             assets/* \
+            -R "${{ github.repository }}" \
             --title "cuoti-wisdom-tree ${{ github.ref_name }}" \
             --generate-notes
