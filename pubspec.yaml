@@ -25,7 +25,9 @@ dependencies:
   material_ui: ^1.1.0
   path: ^1.9.1
   path_provider: ^2.1.6
-  receive_sharing_intent: ^1.9.0
+  # 锁定 1.8.1：1.9.0 的 AAR 按 compileSdk 37 编译，而稳定渠道尚未发布 android-37 平台，
+  # 会导致 checkDebugAarMetadata 失败。1.8.1 编译目标为 34，API 与本项目用法一致。
+  receive_sharing_intent: 1.8.1
   sqlite3: ^3.0.0
   syncfusion_flutter_pdf: ^35.2.17
   ulid: ^2.2.2

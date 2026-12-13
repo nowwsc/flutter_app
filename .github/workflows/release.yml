@@ -69,13 +69,6 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
-      # receive_sharing_intent 要求 compileSdk 37；显式装好 platform 37，避免依赖 AGP 自动下载失败。
-      - name: Ensure Android SDK 37
-        run: |
-          SDKMANAGER="$(command -v sdkmanager || echo "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager")"
-          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
-          "$SDKMANAGER" --install "platforms;android-37"
-
       # 使用 debug 签名：无需任何密钥/Secret，产出的 APK 可直接侧载安装。
       # 如需正式发布版签名，配置 keystore + GitHub Secrets 后改为 --release。
       - name: Build APK
