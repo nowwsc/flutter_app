@@ -1,0 +1,115 @@
+name: Release
+
+# 推送 v* 标签时自动构建 Linux 桌面包与 Android APK，发布到 GitHub Releases。
+# 用法：git tag v0.1.0 && git push origin v0.1.0
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    name: Build Linux (release)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            libgtk-3-dev libsecret-1-dev ninja-build pkg-config zip
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Build Linux (release)
+        run: flutter build linux --release
+
+      - name: Package bundle
+        run: |
+          cd build/linux/x64/release
+          zip -r "$GITHUB_WORKSPACE/cuoti-wisdom-tree-linux-x64-${{ github.ref_name }}.zip" bundle
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-bundle
+          path: cuoti-wisdom-tree-linux-x64-${{ github.ref_name }}.zip
+          if-no-files-found: error
+
+  build-android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      # 使用 debug 签名：无需任何密钥/Secret，产出的 APK 可直接侧载安装。
+      # 如需正式发布版签名，配置 keystore + GitHub Secrets 后改为 --release。
+      - name: Build APK
+        run: flutter build apk --debug
+
+      - name: Rename APK
+        run: |
+          cp build/app/outputs/flutter-apk/app-debug.apk \
+            cuoti-wisdom-tree-android-${{ github.ref_name }}.apk
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: cuoti-wisdom-tree-android-${{ github.ref_name }}.apk
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: [build-linux, build-android]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Flatten assets
+        run: |
+          mkdir -p assets
+          find artifacts -type f -exec cp {} assets/ \;
+          ls -lh assets/
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ github.ref_name }}" \
+            assets/* \
+            --title "cuoti-wisdom-tree ${{ github.ref_name }}" \
+            --generate-notes \
+            --verify-tag

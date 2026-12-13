@@ -55,6 +55,20 @@ flutter run -d linux
 dart run build_runner build --delete-conflicting-outputs
 ```
 
+## 下载安装包（免装 Flutter）
+
+推送 `v*` 标签会触发 Release 工作流，自动构建并上传到 [GitHub Releases](https://github.com/nowwsc/flutter_app/releases)：
+
+- `cuoti-wisdom-tree-linux-x64-<tag>.zip` —— Linux 桌面（解压后运行 `bundle/cuoti_wisdom_tree`）
+- `cuoti-wisdom-tree-android-<tag>.apk` —— Android 侧载安装（debug 签名，个人使用可直接装）
+
+打 tag 方式：
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
 ## 构建
 
 ```bash
