@@ -6,7 +6,9 @@ plugins {
 
 android {
     namespace = "com.cuoti.cuoti_wisdom_tree"
-    compileSdk = flutter.compileSdkVersion
+    // receive_sharing_intent 要求 compileSdk >= 37，故显式指定；compileSdk 只影响编译期 API，
+    // 不改变 targetSdk/minSdk，因此不影响运行时行为与可安装范围。
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
